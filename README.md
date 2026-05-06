@@ -1,65 +1,106 @@
-# 迷你工具箱（Next.js + Prisma + NextAuth）
+# 🧰 迷你工具箱 (Mini Toolbox)
 
-一个低维护但很完整的练手全栈站：番茄钟、待办、二维码生成、颜色/对比度检查。未登录也能用；登录后启用云同步（API + 数据库）。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16.2-black?logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss)](https://tailwindcss.com)
+[![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)](https://www.prisma.io)
+[![shadcn/ui](https://img.shields.io/badge/shadcn/ui-latest-000?logo=shadcnui)](https://ui.shadcn.com)
 
-## 本地运行（SQLite，零配置）
+> 低维护但很"完整"的迷你工具箱 — 番茄钟、待办、二维码生成、颜色与对比度检查。
 
-1. 安装依赖
+**在线体验：** [qwertyu7894.github.io/mini-toolbox](https://github.com/qwertyu7894/mini-toolbox)（或自行部署到 Vercel）
+
+---
+
+## ✨ 功能一览
+
+| 工具 | 说明 |
+|------|------|
+| ⏱ **番茄钟** | 专注计时 + 休息提醒，历史记录可回溯 |
+| ✓ **待办清单** | 轻量待办管理，支持本地保存与云同步 |
+| ▦ **二维码生成** | 文本 / 链接生成二维码；支持视频上传 → 生成播放页二维码 |
+| ◼ **颜色与对比度** | 取色、配色方案、WCAG 对比度检查 |
+
+**双模式：** 未登录 → 本地存储 (localStorage) / 已登录 → 云同步 (API + 数据库)
+
+---
+
+## 🛠 技术栈
+
+| 层 | 技术 |
+|---|---|
+| 框架 | [Next.js 16](https://nextjs.org) |
+| UI | [React 19](https://react.dev) + [TypeScript](https://www.typescriptlang.org/) + [Tailwind CSS 4](https://tailwindcss.com) |
+| 组件库 | [shadcn/ui](https://ui.shadcn.com) (手动安装) |
+| 图标 | [lucide-react](https://lucide.dev) |
+| 数据库 ORM | [Prisma 7](https://www.prisma.io) |
+| 数据库 | SQLite (本地) / PostgreSQL (线上) |
+| 认证 | [NextAuth v4](https://next-auth.js.org) (GitHub OAuth) |
+
+---
+
+## 🚀 快速开始（本地开发）
+
+### 前置条件
+
+- Node.js 18+
+- npm
+
+### 步骤
 
 ```bash
+# 1. 克隆仓库
+git clone https://github.com/qwertyu7894/mini-toolbox.git
+cd mini-toolbox
+
+# 2. 安装依赖
 npm install
-```
 
-2. 生成 Prisma Client + 初始化数据库
-
-```bash
+# 3. 生成 Prisma Client 并初始化 SQLite 数据库
 npm run prisma:generate
 npx prisma migrate dev --name init
-```
 
-3. 启动开发服务器
-
-```bash
+# 4. 启动开发服务器
 npm run dev
 ```
 
-默认数据库是本地 SQLite 文件 `dev.db`（由 `prisma.config.ts` 的默认值提供）。
+打开 [http://localhost:3000](http://localhost:3000) 即可使用。
 
-## 登录（GitHub OAuth）
+### 启用 GitHub 登录（可选）
 
-把 `.env.example` 复制为 `.env.local` 并填写：
+```bash
+cp .env.example .env.local
+```
 
-- `AUTH_GITHUB_ID`
-- `AUTH_GITHUB_SECRET`
-- `AUTH_SECRET`
+在 `.env.local` 中填写：
+
+| 变量 | 说明 |
+|---|---|
+| `AUTH_GITHUB_ID` | GitHub OAuth App ID |
+| `AUTH_GITHUB_SECRET` | GitHub OAuth App Secret |
+| `AUTH_SECRET` | NextAuth 加密密钥（可用 `openssl rand -base64 32` 生成） |
 
 然后访问 `/sign-in` 登录。
 
-## 云同步 API
+---
 
-登录后这些页面会自动从 API 拉取并写回数据库：
+## 🌐 部署到 Vercel + PostgreSQL
 
-- `/tools/todos` → `/api/todos`
-- `/tools/pomodoro` → `/api/pomodoro/sessions`
-- `/tools/qr` → `/api/qr`
-- `/tools/color` → `/api/color/palette`
+Vercel 不适合使用本地 SQLite（磁盘非持久化），线上建议搭配 PostgreSQL。
 
-## 部署到 Vercel + Postgres（推荐）
+### 1) 准备数据库
 
-Vercel 不适合使用本地磁盘 SQLite，所以线上建议使用 Postgres（Neon / Supabase）。
+推荐 [Neon](https://neon.tech) 或 [Supabase](https://supabase.com) 创建免费 PostgreSQL 实例，获取 `DATABASE_URL`。
 
-### 1) 准备 Postgres
+### 2) 生成 Postgres schema
 
-创建数据库后拿到 `DATABASE_URL`（形如 `postgresql://...`）。
+项目包含两份 Prisma schema：
 
-### 2) 生成并迁移（Postgres schema）
+- `prisma/schema.prisma` — SQLite（本地开发）
+- `prisma/schema.postgres.prisma` — PostgreSQL（线上）
 
-本项目包含两份 schema：
-
-- `prisma/schema.prisma`：SQLite（本地开发）
-- `prisma/schema.postgres.prisma`：Postgres（线上部署）
-
-在 CI / 部署环境（或本地临时）执行：
+部署时执行：
 
 ```bash
 npm run prisma:generate:pg
@@ -68,48 +109,53 @@ npm run prisma:migrate:pg
 
 ### 3) Vercel 环境变量
 
-在 Vercel 项目里配置（至少）：
+在 Vercel 项目设置中配置：
 
-- `DATABASE_URL`：你的 Postgres 连接串
+- `DATABASE_URL` — PostgreSQL 连接串
 - `AUTH_SECRET`
 - `AUTH_GITHUB_ID`
 - `AUTH_GITHUB_SECRET`
 
-然后部署即可。
+---
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## 📁 项目结构
 
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+├── app/
+│   ├── layout.tsx          # 根布局
+│   ├── page.tsx            # 首页
+│   ├── globals.css         # 全局样式
+│   ├── sign-in/page.tsx    # 登录页
+│   ├── settings/page.tsx   # 设置页
+│   ├── tools/
+│   │   ├── page.tsx        # 工具箱列表
+│   │   ├── todos/          # 待办清单
+│   │   ├── pomodoro/       # 番茄钟
+│   │   ├── qr/             # 二维码生成
+│   │   └── color/          # 颜色与对比度
+│   └── api/                # REST API 路由
+├── components/
+│   ├── ui/                 # shadcn/ui 组件
+│   ├── site-header.tsx     # 顶栏导航
+│   ├── container.tsx       # 布局容器
+│   └── tool-card.tsx       # 工具卡片
+├── lib/
+│   ├── db.ts               # Prisma 客户端单例
+│   ├── auth-server.ts      # 服务端认证工具
+│   ├── constants.ts        # 共享常量
+│   └── tools.tsx           # 工具注册配置
+└── prisma/
+    └── schema.prisma       # 数据模型
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📄 开源协议
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+本项目基于 [MIT 协议](LICENSE) 开源。
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🤝 贡献
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+欢迎提交 Issue 或 PR！如果有新工具的想法或改进建议，直接开 issue 讨论。
