@@ -9,7 +9,7 @@
 
 > 低维护但很"完整"的迷你工具箱 — 番茄钟、待办、二维码生成、颜色与对比度检查。
 
-**在线体验：** [qwertyu7894.github.io/mini-toolbox](https://github.com/qwertyu7894/mini-toolbox)（或自行部署到 Vercel）
+**在线体验：** 自行部署到 Vercel（参考下方部署指南）
 
 ---
 
@@ -44,8 +44,9 @@
 
 ### 前置条件
 
-- Node.js 18+
-- npm
+- **Node.js** 18+
+- **npm**（或 pnpm、yarn）
+- **Visual Studio Build Tools**（Windows 用户：`better-sqlite3` 需要编译，一般安装 Node 时勾选"安装原生模块工具"即可；如遇报错请安装 [windows-build-tools](https://github.com/felixrieseberg/windows-build-tools)）
 
 ### 步骤
 
@@ -57,15 +58,28 @@ cd mini-toolbox
 # 2. 安装依赖
 npm install
 
-# 3. 生成 Prisma Client 并初始化 SQLite 数据库
-npm run prisma:generate
-npx prisma migrate dev --name init
+# 3. 复制环境变量（不配也能用 SQLite 本地模式）
+cp .env.example .env.local
 
-# 4. 启动开发服务器
+# 4. 初始化 SQLite 数据库（会自动生成 Prisma Client + 建表）
+npx prisma migrate dev
+
+# 5. 启动开发服务器
 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000) 即可使用。
+打开 [http://localhost:3000](http://localhost:3000) 即可使用。首页会显示 4 个工具卡片（番茄钟、待办、二维码、颜色对比度）。
+
+> ✅ 未登录状态下所有工具使用 `localStorage` 保存数据，开箱即用，无需任何配置。
+
+### 可能遇到的问题
+
+| 问题 | 解决方法 |
+|------|---------|
+| `better-sqlite3` 编译失败 | Windows 用户安装 `windows-build-tools`，或使用 `npm install --ignore-scripts` 跳过编译（SQLite 适配器会改用纯 JS 回退模式） |
+| 端口 3000 被占用 | `npm run dev -- -p 3001` |
+| `prisma migrate dev` 报 `DATABASE_URL` 未设置 | 确保已复制 `.env.local`，或者检查环境变量是否被覆盖 |
+| Next.js 版本警告 | 本项目使用 Next.js 16，API 约定与旧版不同。已包含 `AGENTS.md` 说明 |
 
 ### 启用 GitHub 登录（可选）
 
